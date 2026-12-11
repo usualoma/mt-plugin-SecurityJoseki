@@ -1,0 +1,93 @@
+use strict;
+use warnings;
+use utf8;
+use FindBin;
+use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
+use Test::More;
+
+# Checks config.yaml and the lexicon against the code, without Movable Type.
+
+BEGIN {
+    eval { require YAML::Tiny; 1 } or plan skip_all => 'YAML::Tiny is required';
+
+    # MT::Plugin::L10N comes from Movable Type; the lexicon is all we need.
+    unless (eval { require MT::Plugin::L10N; 1 }) {
+        $INC{'MT/Plugin/L10N.pm'} = __FILE__;
+        @MT::Plugin::L10N::ISA = ();
+    }
+}
+
+my $root   = "$FindBin::Bin/..";
+my $config = YAML::Tiny->read("$root/config.yaml")->[0];
+my $checks = $config->{checkup_checks};
+
+# The 25 items of the plan. Numbers come from the candidate list of 66, so
+# the gaps are intentional.
+my @NUMBERS = (1 .. 14, 16 .. 22, 24, 33, 59, 66);
+
+is scalar keys %$checks, 25, 'exactly 25 items';
+is_deeply [sort { $a <=> $b } map { $_->{number} } values %$checks], \@NUMBERS, 'the planned item numbers';
+
+for my $key (qw(schema_version object_types settings)) {
+    ok !exists $config->{$key}, "no $key: installing must not require mt-upgrade.cgi";
+}
+
+my %category = %{ $config->{checkup_categories} };
+is scalar keys %category, 6, 'six categories';
+
+for my $id (sort { $checks->{$a}{number} <=> $checks->{$b}{number} } keys %$checks) {
+    my $check = $checks->{$id};
+    subtest "#$check->{number} $id" => sub {
+        ok $category{ $check->{category} }, 'known category';
+        like $check->{max_level}, qr/^[CD]$/, 'ceiling is C or D';
+        ok length($check->{$_} || ''), "has $_" for qw(label why fix);
+        ok length($check->{origin} || '') || $check->{guide_section}, 'says where it comes from';
+
+        my ($package, $sub) = $check->{handler} =~ /^\$Checkup::(.+)::(\w+)$/
+            or return fail "handler format: $check->{handler}";
+        (my $file = "$package.pm") =~ s{::}{/}g;
+        ok eval { require $file; 1 }, "loads $package" or diag $@;
+        ok $package->can($sub), "$package\::$sub exists";
+    };
+}
+
+subtest 'Japanese lexicon covers every phrase' => sub {
+    require MT::Plugin::Checkup::L10N::ja;
+    my %ja = do { no warnings 'once'; %MT::Plugin::Checkup::L10N::ja::Lexicon };
+
+    my %phrases;
+    $phrases{ $_->{label} } = 'category label' for values %category;
+    for my $check (values %$checks) {
+        $phrases{ $check->{$_} } = "config.yaml $_" for grep { defined $check->{$_} } qw(label why fix origin);
+    }
+    my ($description) = $config->{description} =~ /phrase="([^"]+)"/;
+    $phrases{$description} = 'plugin description';
+
+    # Phrases in code: the first string of a Result constructor, the first
+    # string of a [phrase, args] detail, _t('...') calls and the report labels.
+    for my $file (glob("$root/lib/MT/Plugin/Checkup/Check/*.pm"), map {"$root/lib/MT/Plugin/Checkup/$_.pm"} qw(Runner Report)) {
+        open my $fh, '<', $file or die "$file: $!";
+        my $code = do { local $/; <$fh> };
+        my $q    = qr/'((?:[^'\\]|\\.)*)'/;
+        $phrases{$1} = $file while $code =~ /->(?:ok|watch|action|manual)\(\s*$q/g;
+        $phrases{$1} = $file while $code =~ /\[\s*$q\s*,/g;
+        $phrases{$1} = $file while $code =~ /\[\[$q\]\]/g;
+        $phrases{$1} = $file while $code =~ /_t\(\s*$q/g;
+        $phrases{$1} = $file while $code =~ /^\s+[ACDM] => $q,$/mg;
+        $phrases{$1} = $file while $code =~ /\$DISCLAIMER =\s*$q/g;
+    }
+
+    cmp_ok scalar(keys %phrases), '>', 150, 'the scan found the phrases';
+    my @missing = sort grep { !exists $ja{$_} } keys %phrases;
+    is_deeply \@missing, [], 'nothing untranslated';
+    my @unused = sort grep { !exists $phrases{$_} } keys %ja;
+    is_deeply \@unused, [], 'nothing stale in the lexicon';
+
+    for my $phrase (sort keys %ja) {
+        my @in  = sort $phrase       =~ /\[_\d+\]/g;
+        my @out = sort $ja{$phrase}  =~ /\[_\d+\]/g;
+        is_deeply \@out, \@in, "placeholders match: $phrase" if "@in" ne "@out";
+    }
+};
+
+done_testing;
