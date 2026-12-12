@@ -4,7 +4,7 @@ use ExtUtils::MakeMaker;
 use Getopt::Long qw(GetOptions);
 use YAML qw(LoadFile);
 
-my $config = LoadFile('plugins/Checkup/config.yaml');
+my $config = LoadFile('plugins/SecurityJoseki/config.yaml');
 my $version = $config->{version};
 GetOptions('version=s' => \$version)
     or die "Usage: perl Makefile.PL [--version VERSION]\n";

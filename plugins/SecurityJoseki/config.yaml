@@ -1,0 +1,278 @@
+id: SecurityJoseki
+key: SecurityJoseki
+name: SecurityJoseki
+version: 0.0.1
+description: <__trans phrase="Reads settings and files, grades 25 items, and shows how to fix them. It changes nothing.">
+author_name: Taku Amano
+author_link: https://github.com/usualoma/mt-plugin-Checkup
+l10n_class: MT::Plugin::SecurityJoseki::L10N
+
+# This plugin deliberately has no schema_version, object_types or settings:
+# installing it must never require running mt-upgrade.cgi.
+
+# Baseline tables for checks that cannot be answered from the installation
+# alone. An empty table makes the check report "manual" instead of guessing.
+security_joseki_data:
+  # Days without a sign-in before an active user is reported (item 20).
+  inactive_days: 180
+  # Latest patch release per series, e.g. "9.3": "9.3.2" (item 1).
+  latest_patch: {}
+  # End of support per series, e.g. "8.8": "2027-12-31" (item 2).
+  support_end: {}
+
+security_joseki_guide_url: https://www.movabletype.jp/guide/movable-type-security-guide.html
+
+security_joseki_categories:
+  core:
+    order: 100
+    label: Core
+  cgi:
+    order: 200
+    label: Unneeded CGI scripts
+  admin:
+    order: 300
+    label: Admin entry points
+  account:
+    order: 400
+    label: Accounts
+  api:
+    order: 500
+    label: Data API and dynamic publishing
+  files:
+    order: 600
+    label: Old settings and files
+
+# The 25 items. "number" is the item's number in the planning list, so gaps
+# are expected. "max_level" is the worst grade the item may report. An item
+# taken from the official security guide names its section in
+# "guide_section"; "origin" is for anything else the item goes back to.
+security_joseki_checks:
+  core_latest_patch:
+    number: 1
+    category: core
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Core::latest_patch
+    label: "Core is on the latest patch of its series"
+    why: "Six security fixes were released in 2026. An older patch level is missing some of them."
+    fix: "Upgrade to the latest patch release of the series you are running."
+    origin: "Six security releases in 2026"
+  core_supported_series:
+    number: 2
+    category: core
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Core::supported_series
+    label: "Release series is within its support period"
+    why: "A series past its end of support no longer receives security fixes."
+    fix: "Plan an upgrade to a supported series."
+    origin: "Lifecycle policy"
+  core_debug_mode:
+    number: 3
+    category: core
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Core::debug_mode
+    label: "DebugMode is off"
+    why: "DebugMode shows internal messages, queries and stack traces on screen."
+    fix: "Remove DebugMode from mt-config.cgi, or set it to 0."
+    origin: "Original criterion"
+  cgi_wizard:
+    number: 4
+    category: cgi
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::CGI::wizard
+    guide_section: 5
+    label: "mt-wizard.cgi cannot be run"
+    why: "The installation wizard is not needed once Movable Type is installed, and the December 2026 fix was for this script."
+    fix: "Remove its execute permission or delete it. Under PSGI, add wizard to RestrictedPSGIApp."
+    origin: "December 2026 fix"
+  cgi_upgrade:
+    number: 5
+    category: cgi
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::CGI::upgrade
+    guide_section: 5
+    label: "mt-upgrade.cgi cannot be run"
+    why: "The upgrade script is needed only while upgrading, and the October 2026 fix was for this script."
+    fix: "Remove its execute permission and restore it only while upgrading. Under PSGI, add upgrade to RestrictedPSGIApp."
+    origin: "October 2026 fix"
+  cgi_check:
+    number: 6
+    category: cgi
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::CGI::check
+    label: "mt-check.cgi cannot be run"
+    why: "The system check script reveals paths and the versions of the OS, Perl and its modules."
+    fix: "Remove its execute permission or delete it."
+    origin: "Reported as an information leak in 2009"
+  cgi_xmlrpc:
+    number: 7
+    category: cgi
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::CGI::xmlrpc
+    label: "mt-xmlrpc.cgi cannot be run"
+    why: "The XML-RPC API had an OS command injection vulnerability in 2021 and is rarely needed today."
+    fix: "Delete it or remove its execute permission, unless a client still posts over XML-RPC."
+    origin: "2021 XML-RPC API vulnerability"
+  cgi_legacy:
+    number: 8
+    category: cgi
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::CGI::legacy
+    guide_section: 5
+    label: "No scripts are left over from older releases"
+    why: "Scripts that newer releases no longer ship stay behind after an in-place upgrade and never receive fixes."
+    fix: "Delete the listed files."
+  cgi_search:
+    number: 9
+    category: cgi
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::CGI::search
+    guide_section: 5
+    label: "Search scripts are not left enabled unused"
+    why: "mt-search.cgi and mt-cdsearch.cgi answer anyone on the internet, and the October 2026 fix involved mt-search.cgi."
+    fix: "If the published site has no search, remove their execute permission."
+    origin: "October 2026 fix"
+  cgi_comments:
+    number: 10
+    category: cgi
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::CGI::comments
+    guide_section: 5
+    label: "mt-comments.cgi is not left enabled unused"
+    why: "A comment script nobody uses is one more entry point open to the internet."
+    fix: "If comments are not used, remove its execute permission or delete it."
+  cgi_shared_preview:
+    number: 11
+    category: cgi
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::CGI::shared_preview
+    guide_section: 5
+    label: "mt-shared-preview.cgi is not left enabled unused"
+    why: "The shared preview script can be reached without signing in."
+    fix: "If shared previews are not used, remove its execute permission."
+  cgi_psgi_restricted:
+    number: 12
+    category: cgi
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::CGI::psgi_restricted
+    label: "RestrictedPSGIApp is set under PSGI"
+    why: "Under PSGI, removing execute permission or deleting a .cgi file does not stop the application from being served."
+    fix: "Add RestrictedPSGIApp lines for wizard and upgrade to mt-config.cgi."
+    origin: "Configurable since Movable Type 6.2"
+  admin_script_names:
+    number: 13
+    category: admin
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Admin::script_names
+    guide_section: 4
+    label: "AdminScript and UpgradeScript are renamed"
+    why: "Default script names let automated attacks find the admin screen and the upgrade script without guessing."
+    fix: "Rename the files and set AdminScript and UpgradeScript in mt-config.cgi."
+  admin_https:
+    number: 14
+    category: admin
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Admin::https
+    guide_section: 3
+    label: "Admin screen uses HTTPS"
+    why: "Over plain HTTP, passwords and session cookies can be read in transit."
+    fix: "Serve the admin screen over HTTPS and set AdminCGIPath to an https:// URL."
+  admin_config_exposure:
+    number: 16
+    category: admin
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Admin::config_exposure
+    label: "mt-config.cgi cannot be read over the web"
+    why: "mt-config.cgi holds the database password. If the web server returns it as text, anyone can read it."
+    fix: "Deny access to mt-config.cgi in the web server configuration."
+    origin: "The 2005 mt.cfg disclosure, revisited"
+  account_mfa:
+    number: 17
+    category: account
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Account::mfa
+    label: "System administrators use multi-factor authentication"
+    why: "The password of one system administrator is enough to take over the whole installation."
+    fix: "Have each system administrator set up an authentication device from their profile."
+    origin: "Introduced in Movable Type 8"
+  account_password_rules:
+    number: 18
+    category: account
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Account::password_rules
+    label: "Password validation rules are set"
+    why: "Without rules, short and simple passwords are accepted."
+    fix: "Choose password rules in the system-wide user settings."
+    origin: "Introduced in Movable Type 5.13"
+  account_lockout:
+    number: 19
+    category: account
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Account::lockout
+    label: "Lockout is on and no looser than the default"
+    why: "Lockout is what slows down password guessing."
+    fix: "Return the lockout settings to their defaults, or make them stricter."
+    origin: "Introduced in Movable Type 5.13"
+  account_inactive_users:
+    number: 20
+    category: account
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Account::inactive_users
+    guide_section: 10
+    label: "No active user has been idle for a long time"
+    why: "Nobody watches an account nobody uses, and its password is never changed."
+    fix: "Disable or delete accounts that are no longer needed."
+  account_guessable_names:
+    number: 21
+    category: account
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Account::guessable_names
+    label: "No default or easily guessed user names"
+    why: "A predictable user name hands an attacker half of the sign-in."
+    fix: "Rename the listed users."
+    origin: "Original criterion"
+  api_data_api:
+    number: 22
+    category: api
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::API::data_api
+    guide_section: 9
+    label: "Data API is not left enabled unused"
+    why: "The Data API can be reached without signing in, and the workaround for the April 2026 fix was to turn it off."
+    fix: "If nothing uses the Data API, set DisableDataAPI to 1 or remove the execute permission of mt-data-api.cgi."
+    origin: "April 2026 fix"
+  api_dynamic_php:
+    number: 24
+    category: api
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::API::dynamic_php
+    label: "DynamicTemplateAllowPHP is off"
+    why: "It lets templates run PHP code under dynamic publishing. The developer recommended 0 after the November 2026 fix."
+    fix: "Remove DynamicTemplateAllowPHP from mt-config.cgi, or set it to 0."
+    origin: "November 2026 fix"
+  files_config_backups:
+    number: 33
+    category: files
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Files::config_backups
+    label: "No copies of mt-config.cgi in the MT directory"
+    why: "A copy such as mt-config.cgi.bak is not run as a script, so the web server may return it as text, database password included."
+    fix: "Delete the listed files, or move them out of the web root."
+    origin: "Original criterion"
+  files_leftover_dumps:
+    number: 59
+    category: files
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Files::leftover_dumps
+    label: "No backup or export files in published or temporary directories"
+    why: "A backup holds everything in the site, user accounts included, and anyone can download from a published directory."
+    fix: "Move the listed files to a place the web server does not serve, or delete them."
+    origin: "Original criterion"
+  files_unknown_directives:
+    number: 66
+    category: files
+    max_level: D
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Files::unknown_directives
+    label: "mt-config.cgi has no unrecognized directives"
+    why: "Movable Type silently ignores a directive it does not know, so a misspelled security setting never takes effect."
+    fix: "Fix the spelling, or remove directives that no longer exist. Directives of a disabled plugin are listed too."
+    origin: "Original criterion"

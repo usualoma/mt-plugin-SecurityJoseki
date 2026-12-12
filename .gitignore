@@ -11,5 +11,5 @@
 /META.*
 /blib/
 /pm_to_blib
-/Checkup-*/
+/SecurityJoseki-*/
 node_modules/
