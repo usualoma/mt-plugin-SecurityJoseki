@@ -1,0 +1,25 @@
+<div class="joseki-widget-summary" data-joseki-summary="1">
+  <div class="joseki-widget-head">
+    <span class="joseki-widget-grade badge <mt:var name="overall_badge" escape="html">"><mt:var name="overall" escape="html"></span>
+    <div>
+      <p class="joseki-widget-overall"><__trans phrase="Overall: [_1]" params="<mt:var name="overall_label" escape="html">"></p>
+      <ul class="list-inline joseki-widget-counts">
+      <mt:loop name="counts">
+        <li class="list-inline-item">
+          <span class="badge <mt:var name="badge" escape="html">"><mt:var name="label" escape="html"></span>
+          <mt:var name="count" escape="html">
+        </li>
+      </mt:loop>
+      </ul>
+    </div>
+  </div>
+  <mt:if name="has_action_items">
+  <ul class="joseki-widget-items">
+  <mt:loop name="action_items">
+    <li><a href="<mt:var name="page_url" escape="html">#joseki-item-<mt:var name="number" escape="html">">#<mt:var name="number" escape="html"> <mt:var name="label" escape="html"></a></li>
+  </mt:loop>
+  </ul>
+  </mt:if>
+  <p class="joseki-widget-more"><a href="<mt:var name="page_url" escape="html">"><__trans phrase="See all results"></a></p>
+  <p class="joseki-widget-disclaimer text-muted"><mt:var name="disclaimer" escape="html"></p>
+</div>

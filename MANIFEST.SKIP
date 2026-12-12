@@ -16,9 +16,9 @@
 # Development documentation and tests
 ^docs/
 ^specs/
-^plugins/Checkup/(?:t|xt)/
+^plugins/SecurityJoseki/(?:t|xt)/
 node_modules/
 
 # Packages and staging directories (also excluded on subsequent builds)
-^Checkup-[^/]+/
+^SecurityJoseki-[^/]+/
 \.(?:zip|tar(?:\.gz)?)$

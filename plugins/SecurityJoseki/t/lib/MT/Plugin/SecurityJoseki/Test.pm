@@ -1,4 +1,4 @@
-package MT::Plugin::Checkup::Test;
+package MT::Plugin::SecurityJoseki::Test;
 
 use strict;
 use warnings;
@@ -15,7 +15,7 @@ BEGIN {
         PluginPath => ["$root/plugins"],
         # MT::Test::Env also searches MT_HOME/plugins. Use the checkout's
         # explicit PluginPath instead of loading an installed copy twice.
-        PluginSwitch => ['Checkup=1', "$mt/plugins/Checkup=0"],
+        PluginSwitch => ['SecurityJoseki=1', "$mt/plugins/SecurityJoseki=0"],
         DefaultLanguage => 'en_US',
         AdminThemeId => $ENV{MT_TEST_ADMIN_THEME_ID} || 'admin2025',
     );

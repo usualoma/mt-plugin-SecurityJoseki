@@ -7,7 +7,7 @@ services:
     volumes:
       - .:/app
     working_dir: /app
-    user: "${CHECKUP_BUILD_UID:-1000}:${CHECKUP_BUILD_GID:-1000}"
+    user: "${SECURITY_JOSEKI_BUILD_UID:-1000}:${SECURITY_JOSEKI_BUILD_GID:-1000}"
     command:
       - /bin/bash
       - -c

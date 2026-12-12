@@ -1,0 +1,79 @@
+<mtapp:widget
+  class="security-joseki-widget"
+  label="<__trans phrase="Security Checkup">"
+  can_close="1">
+  <div class="joseki-widget"
+    data-url="<mt:var name="script_url" escape="html">?__mode=security_joseki_summary"
+    data-error="<__trans phrase="The result could not be loaded." escape="html">">
+    <p class="text-muted"><__trans phrase="Checking..."></p>
+  </div>
+</mtapp:widget>
+
+<mt:setvarblock name="css_include" append="1">
+<style>
+.security-joseki-widget .joseki-widget-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.security-joseki-widget .joseki-widget-grade {
+  font-size: 2rem;
+  line-height: 1;
+  padding: 0.75rem 1rem;
+}
+.security-joseki-widget .joseki-widget-overall {
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+.security-joseki-widget .joseki-widget-counts {
+  margin-bottom: 0;
+}
+.security-joseki-widget .joseki-widget-items {
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.security-joseki-widget .joseki-widget-more {
+  margin-bottom: 0.5rem;
+}
+.security-joseki-widget .joseki-widget-disclaimer {
+  font-size: 0.85em;
+  margin-bottom: 0;
+}
+</style>
+</mt:setvarblock>
+
+<mt:setvarblock name="js_include" append="1">
+<script>
+(function () {
+  function load() {
+    var box = document.querySelector('.security-joseki-widget .joseki-widget');
+    if (!box) return;
+    function fail() {
+      var p = document.createElement('p');
+      p.textContent = box.getAttribute('data-error');
+      box.replaceChildren(p);
+    }
+    fetch(box.getAttribute('data-url'), { credentials: 'same-origin' })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.status);
+        return res.text();
+      })
+      .then(function (html) {
+        // An expired session answers with the sign-in page: accept only
+        // the fragment this plugin renders.
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var summary = doc.querySelector('[data-joseki-summary]');
+        if (!summary) throw new Error('unexpected response');
+        box.replaceChildren(document.importNode(summary, true));
+      })
+      .catch(fail);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', load);
+  } else {
+    load();
+  }
+})();
+</script>
+</mt:setvarblock>

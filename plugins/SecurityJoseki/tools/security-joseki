@@ -1,0 +1,106 @@
+#!/usr/bin/env perl
+
+# SecurityJoseki from the command line, without going through the web server:
+#
+#     cd /path/to/mt && perl plugins/SecurityJoseki/tools/security-joseki
+#
+# Exit status: 0 = nothing graded D, 1 = at least one D, 2 = could not run.
+
+package MT::Plugin::SecurityJoseki::Tool;
+
+use strict;
+use warnings;
+
+use FindBin;
+
+BEGIN {
+    # plugins/SecurityJoseki/tools/ -> the MT directory is three levels up. Failing
+    # that, the current directory, as with Movable Type's own tools.
+    my ($home) = grep { defined && -d "$_/lib/MT" } $ENV{MT_HOME}, "$FindBin::Bin/../../..", '.';
+    if ($home) {
+        $ENV{MT_HOME} ||= $home;
+        unshift @INC, "$home/lib", "$home/extlib";
+    }
+    unshift @INC, "$FindBin::Bin/../lib";
+
+    unless (eval { require MT::Tool; 1 }) {
+        print STDERR "security-joseki: Movable Type was not found. Run this from the MT directory, or set MT_HOME.\n";
+        exit 2;
+    }
+    our @ISA = ('MT::Tool');
+}
+
+use Encode ();
+
+my ($format, $psgi, $lang, $all) = ('text');
+
+sub usage {'[--format text|json] [--psgi|--no-psgi] [--lang ja|en_us] [--all]'}
+
+sub help {
+    return q{
+        Reads settings and files, grades the 25 items, and prints the result.
+        Nothing is changed and nothing is sent anywhere.
+
+        --format text|json  Output format (default: text).
+        --psgi, --no-psgi   Say whether Movable Type is served by PSGI. The
+                            command line cannot see the web server, so
+                            without this the PSGI items are reported as
+                            "check manually".
+        --lang LANG         Language of the report (default: DefaultLanguage).
+        --all               Also print the reason and fix for passing items.
+    };
+}
+
+sub options {
+    return (
+        'format=s' => \$format,
+        'psgi!'    => \$psgi,
+        'lang=s'   => \$lang,
+        'all!'     => \$all,
+    );
+}
+
+sub main {
+    my $class = shift;
+    $class->SUPER::main(@_);
+
+    if ($format ne 'text' && $format ne 'json') {
+        $class->show_usage;
+        exit 2;
+    }
+
+    require MT::Plugin::SecurityJoseki::Context;
+    require MT::Plugin::SecurityJoseki::Runner;
+    require MT::Plugin::SecurityJoseki::Report;
+
+    MT->set_language($lang) if $lang;
+
+    my $context = MT::Plugin::SecurityJoseki::Context->new(runtime => 'cli', psgi => $psgi);
+    my $runner  = MT::Plugin::SecurityJoseki::Runner->new(
+        context => $context,
+        checks  => MT::Plugin::SecurityJoseki::Runner->registry_checks,
+    );
+    my $run    = $runner->run;
+    my $report = MT::Plugin::SecurityJoseki::Report->from_registry;
+    my $data   = $report->build($run);
+
+    if ($format eq 'json') {
+        binmode STDOUT;
+        print Encode::encode_utf8($report->as_json($data));
+    }
+    else {
+        print Encode::encode_utf8($report->as_text($data, all => $all));
+    }
+    return $run->{count}{D} ? 1 : 0;
+}
+
+unless (caller) {
+    my $status = eval { __PACKAGE__->main };
+    if ($@) {
+        print STDERR "security-joseki: $@";
+        exit 2;
+    }
+    exit $status;
+}
+
+1;
