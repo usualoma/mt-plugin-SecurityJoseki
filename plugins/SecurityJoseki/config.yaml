@@ -4,7 +4,7 @@ name: SecurityJoseki
 version: 0.0.1
 description: <__trans phrase="Reads settings and files, grades 25 items, and shows how to fix them. It changes nothing.">
 author_name: Taku Amano
-author_link: https://github.com/usualoma/mt-plugin-Checkup
+author_link: https://github.com/usualoma/mt-plugin-SecurityJoseki
 l10n_class: MT::Plugin::SecurityJoseki::L10N
 
 # This plugin deliberately has no schema_version, object_types or settings:
