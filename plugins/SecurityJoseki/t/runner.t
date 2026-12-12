@@ -104,6 +104,11 @@ subtest 'report' => sub {
     is_deeply $files->{details}, [{ text => 'a.zip' }, { text => 'b (line 3)' }], 'template: details as loop rows';
     is $param->{overall_badge}, 'badge-danger';
 
+    my $summary = $report->summary_param($data);
+    is_deeply $summary->{action_items}, [{ number => 59, label => 'Files' }], 'summary: only the items graded D';
+    ok $summary->{has_action_items} && !exists $summary->{categories}, 'summary: no per-item detail';
+    is $summary->{overall}, 'D';
+
     my $ja = MT::Plugin::SecurityJoseki::Report->new(translate => sub { "<$_[0]>" })->build($run);
     is $ja->{overall_label}, '<Action required>', 'labels go through the translator';
 

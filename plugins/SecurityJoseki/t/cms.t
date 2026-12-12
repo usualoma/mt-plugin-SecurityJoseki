@@ -35,6 +35,23 @@ subtest 'anyone else' => sub {
     $app->content_unlike(qr/id="security-joseki"/, 'the report is not rendered');
 };
 
+subtest 'widget summary' => sub {
+    my $app = MT::Test::App->new('MT::App::CMS');
+    $app->login($admin);
+    $app->get_ok({ __mode => 'security_joseki_summary' });
+    $app->content_like(qr/data-joseki-summary/, 'the fragment is rendered');
+    $app->content_unlike(qr/<html/i,            'without the page layout');
+    $app->content_unlike(qr/<__trans/,          'every phrase went through translation');
+
+    $app->login($user);
+    $app->get({ __mode => 'security_joseki_summary' });
+    $app->has_permission_error;
+    $app->content_unlike(qr/data-joseki-summary/, 'not for other users');
+
+    my $widget = MT->registry('applications', 'cms', 'widgets', 'security_joseki');
+    is $widget->{system_permission}, 'administer';
+};
+
 subtest 'menu' => sub {
     my $menu = MT->registry('applications', 'cms', 'menus', 'settings:security_joseki');
     is $menu->{mode},              'security_joseki';

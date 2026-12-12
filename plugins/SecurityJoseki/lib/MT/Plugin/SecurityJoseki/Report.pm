@@ -133,6 +133,16 @@ sub template_param {
     };
 }
 
+# The short form for the dashboard widget: the totals, and the items graded D.
+sub summary_param {
+    my ($self, $data) = @_;
+    my $param  = $self->template_param($data);
+    my @action = grep { $_->{status} eq 'D' } map { @{ $_->{items} } } @{ delete $param->{categories} };
+    $param->{action_items}     = [map { { number => $_->{number}, label => $_->{label} } } @action];
+    $param->{has_action_items} = @action ? 1 : 0;
+    return $param;
+}
+
 sub as_json {
     my ($self, $data) = @_;
     require JSON::PP;

@@ -14,12 +14,23 @@ applications:
   cms:
     methods:
       security_joseki: $SecurityJoseki::MT::Plugin::SecurityJoseki::CMS::security_joseki
+      security_joseki_summary: $SecurityJoseki::MT::Plugin::SecurityJoseki::CMS::summary
     menus:
       settings:security_joseki:
         label: Security Checkup
         order: 950
         mode: security_joseki
         view: system
+        system_permission: administer
+    widgets:
+      security_joseki:
+        label: Security Checkup
+        template: security_joseki_widget.tmpl
+        singular: 1
+        set: main
+        view: system
+        order: 150
+        default: 1
         system_permission: administer
 
 # Baseline tables for checks that cannot be answered from the installation

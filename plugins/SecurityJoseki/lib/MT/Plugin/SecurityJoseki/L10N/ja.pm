@@ -29,6 +29,9 @@ our %Lexicon = (
 
     ## Admin screen
     'Security Checkup'    => 'セキュリティ健康診断',
+    'Checking...'         => '診断しています...',
+    'See all results'     => 'すべての結果を見る',
+    'The result could not be loaded.' => '結果を読み込めませんでした。',
     'Why it matters'      => 'なぜ危ないか',
     'How to fix'          => '直し方',
     'Origin'              => '由来',

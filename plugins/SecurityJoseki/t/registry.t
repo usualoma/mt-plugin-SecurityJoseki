@@ -51,6 +51,23 @@ for my $id (sort { $checks->{$a}{number} <=> $checks->{$b}{number} } keys %$chec
     };
 }
 
+subtest 'admin screen and widget' => sub {
+    my $cms = $config->{applications}{cms};
+    for my $mode (sort keys %{ $cms->{methods} }) {
+        my ($package, $sub) = $cms->{methods}{$mode} =~ /^\$SecurityJoseki::(.+)::(\w+)$/
+            or return fail "handler format: $cms->{methods}{$mode}";
+        open my $fh, '<', "$root/lib/" . join('/', split /::/, $package) . '.pm' or return fail "$package: $!";
+        my $source = do { local $/; <$fh> };
+        like $source, qr/^sub \Q$sub\E\b/m, "__mode=$mode: $package\::$sub exists";
+    }
+    for my $entry (values %{ $cms->{menus} }, values %{ $cms->{widgets} }) {
+        is $entry->{system_permission}, 'administer', "$entry->{label}: system administrators only";
+        ok $cms->{methods}{ $entry->{mode} }, "menu mode $entry->{mode} is registered" if $entry->{mode};
+        ok -f "$root/tmpl/$entry->{template}", "template $entry->{template} exists" if $entry->{template};
+    }
+    is $cms->{widgets}{security_joseki}{view}, 'system', 'the widget is for the system dashboard only';
+};
+
 subtest 'Japanese lexicon covers every phrase' => sub {
     require MT::Plugin::SecurityJoseki::L10N::ja;
     my %ja = do { no warnings 'once'; %MT::Plugin::SecurityJoseki::L10N::ja::Lexicon };
@@ -62,7 +79,8 @@ subtest 'Japanese lexicon covers every phrase' => sub {
     }
     my ($description) = $config->{description} =~ /phrase="([^"]+)"/;
     $phrases{$description} = 'plugin description';
-    $phrases{ $_->{label} } = 'menu label' for values %{ $config->{applications}{cms}{menus} };
+    $phrases{ $_->{label} } = 'menu or widget label'
+        for map { values %{ $config->{applications}{cms}{$_} } } qw(menus widgets);
 
     # Phrases in templates and translate() calls.
     for my $file (glob("$root/tmpl/*.tmpl"), "$root/lib/MT/Plugin/SecurityJoseki/CMS.pm") {
