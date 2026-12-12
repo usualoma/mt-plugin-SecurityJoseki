@@ -28,7 +28,7 @@ sub mfa {
     my ($ctx) = @_;
     return $R->watch('The MFA plugin is not enabled.') unless $ctx->component_enabled('MFA');
     return $R->watch('The MFA-TOTP plugin is not enabled, so no authentication device can be set up.')
-        unless $ctx->component_enabled('MFATOTP');
+        unless $ctx->component_enabled('MFA-TOTP', 'MFATOTP');
 
     my @admins  = grep { $_->{is_superuser} } $ctx->active_users;
     my @without = grep { !$_->{mfa} } @admins;

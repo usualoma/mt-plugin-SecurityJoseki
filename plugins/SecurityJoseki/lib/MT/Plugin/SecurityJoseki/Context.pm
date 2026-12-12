@@ -117,10 +117,34 @@ sub app_registered {
     return MT->registry('applications', $id) ? 1 : 0;
 }
 
-sub component_enabled {
-    my ($self, $id) = @_;
+# Script file name => application id, for every registered application.
+# Under PSGI these are the only scripts Movable Type serves.
+sub app_scripts {
+    my ($self) = @_;
     require MT;
-    return MT->component($id) ? 1 : 0;
+    my %scripts;
+    for my $apps (@{ MT::Component->registry('applications') || [] }) {
+        for my $id (keys %$apps) {
+            next unless ref $apps->{$id} eq 'HASH';
+            my $script = $apps->{$id}{script} or next;
+            $script = eval { MT->handler_to_coderef($script) } unless ref $script;
+            my $name = ref $script eq 'CODE' ? eval { $script->() } : undef;
+            next unless defined $name && length $name;
+            $name =~ s{^/}{};
+            $scripts{$name} = $id;
+        }
+    }
+    return \%scripts;
+}
+
+# Movable Type registers a plugin under its directory name, before it reads
+# config.yaml: the "id" written there is not a lookup key (the MFA-TOTP
+# plugin's id is MFATOTP, and only "MFA-TOTP" finds it). Pass every name the
+# plugin may be registered under.
+sub component_enabled {
+    my ($self, @names) = @_;
+    require MT;
+    return (grep { MT->component($_) } @names) ? 1 : 0;
 }
 
 ## Files

@@ -130,6 +130,8 @@ our %Lexicon = (
         '古いバージョンのスクリプトが [_1] 個、実行可能なまま残っています。',
     '[_1] script(s) from older releases remain. Their execute permission cannot be read on this platform.' =>
         '古いバージョンのスクリプトが [_1] 個残っています。この環境では実行権限を読み取れません。',
+    '[_1] script(s) from older releases remain. Under PSGI, Movable Type does not serve them, but the web server may.' =>
+        '古いバージョンのスクリプトが [_1] 個残っています。PSGI では Movable Type はこれらを配信しませんが、Web サーバーの設定によっては実行されます。',
     '[_1] script(s) from older releases remain, without execute permission.' =>
         '古いバージョンのスクリプトが [_1] 個残っています（実行権限なし）。',
     'No script from older releases was found.' => '古いバージョンのスクリプトは見つかりませんでした。',

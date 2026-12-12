@@ -120,6 +120,13 @@ subtest '8: legacy scripts' => sub {
     my $result = $check->(ctx(mt_dir => dir_with('mt-tb.cgi' => 0644, 'mt-atom.cgi' => 0755)));
     status_is $result, 'D', 'one executable';
     is_deeply [sort @{ $result->details }], ['mt-atom.cgi', 'mt-tb.cgi'], 'lists every leftover';
+
+    my $leftover = dir_with('mt-cp.cgi' => 0755);
+    status_is $check->(ctx(mt_dir => $leftover, psgi => 1)), 'C', 'PSGI does not serve a leftover file';
+    status_is $check->(ctx(mt_dir => $leftover, psgi => 0)), 'D', 'CGI does';
+    my $trackback = dir_with('mt-tb.cgi' => 0755);
+    status_is $check->(ctx(mt_dir => $trackback, app_scripts => { 'mt-tb.cgi' => 'tb' })), 'A',
+        'a script of a registered application is not a leftover';
 };
 
 subtest '9: search' => sub {
@@ -189,7 +196,8 @@ subtest '17: MFA' => sub {
         { id => 2, name => 'bob',   is_superuser => 1, mfa => 0 },
         { id => 3, name => 'carol', is_superuser => 0, mfa => 0 },
     );
-    my %on = (components => { MFA => 1, MFATOTP => 1 });
+    # Registered under its directory name, not the id in its config.yaml.
+    my %on = (components => { MFA => 1, 'MFA-TOTP' => 1 });
     status_is $check->(ctx(users => \@users)), 'C', 'MFA plugin disabled';
     status_is $check->(ctx(users => \@users, components => { MFA => 1 })), 'C', 'MFA-TOTP disabled';
     my $result = $check->(ctx(users => \@users, %on));

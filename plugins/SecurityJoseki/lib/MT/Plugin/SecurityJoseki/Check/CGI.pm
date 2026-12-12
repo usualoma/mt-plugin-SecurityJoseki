@@ -97,14 +97,27 @@ sub xmlrpc {
 # 8: leftovers from in-place upgrades
 sub legacy {
     my ($ctx) = @_;
+
+    # A script that a registered application still uses is not a leftover:
+    # where the Trackback plugin is installed, mt-tb.cgi is its script.
+    my $in_use = $ctx->app_scripts;
     my (@executable, @present, @unknown);
-    for my $file (@LEGACY_SCRIPTS) {
+    for my $file (grep { !$in_use->{$_} } @LEGACY_SCRIPTS) {
         my $state = $ctx->file_state($file);
         next unless $state->{exists};
         if    (!defined $state->{executable}) { push @unknown,    $file }
         elsif ($state->{executable})          { push @executable, $file }
         else                                  { push @present,    $file }
     }
+
+    # mt.psgi serves registered applications only, so under PSGI these files
+    # cannot be reached through Movable Type, whatever their permissions.
+    my @found = (@executable, @present, @unknown);
+    return $R->watch(
+        '[_1] script(s) from older releases remain. Under PSGI, Movable Type does not serve them, but the web server may.',
+        scalar @found, \@found
+    ) if @found && $ctx->is_psgi;
+
     return $R->action('[_1] script(s) from older releases are still executable.',
         scalar @executable, [@executable, @present])
         if @executable;
