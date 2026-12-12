@@ -94,6 +94,16 @@ subtest 'report' => sub {
     is $json->{overall},          'D';
     is $json->{items}[1]{status}, 'D';
 
+    my $param = $report->template_param($data);
+    is_deeply [map { $_->{label} } @{ $param->{categories} }], ['CGI', 'Files'], 'template: items grouped by category';
+    is_deeply [map { "$_->{status}=$_->{count}" } @{ $param->{counts} }], [qw(D=1 C=0 A=1 M=0)], 'template: counts, worst first';
+    my ($wizard, $files) = map { $_->{items}[0] } @{ $param->{categories} };
+    is $wizard->{badge}, 'badge-success';
+    ok $wizard->{is_ok} && !$wizard->{has_details}, 'template: a passing item';
+    is $files->{badge}, 'badge-danger';
+    is_deeply $files->{details}, [{ text => 'a.zip' }, { text => 'b (line 3)' }], 'template: details as loop rows';
+    is $param->{overall_badge}, 'badge-danger';
+
     my $ja = MT::Plugin::SecurityJoseki::Report->new(translate => sub { "<$_[0]>" })->build($run);
     is $ja->{overall_label}, '<Action required>', 'labels go through the translator';
 

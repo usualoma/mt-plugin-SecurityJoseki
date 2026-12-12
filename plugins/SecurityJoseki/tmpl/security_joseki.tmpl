@@ -1,0 +1,127 @@
+<mt:setvarblock name="page_title"><__trans phrase="Security Checkup"></mt:setvarblock>
+
+<mt:setvarblock name="system_msg" append="1">
+  <mtapp:statusmsg
+    id="joseki-disclaimer"
+    class="info"
+    can_close="0">
+    <mt:var name="disclaimer" escape="html">
+  </mtapp:statusmsg>
+</mt:setvarblock>
+
+<mt:setvarblock name="page_content">
+<div id="security-joseki">
+
+<div class="joseki-summary">
+  <span class="joseki-grade badge <mt:var name="overall_badge" escape="html">"><mt:var name="overall" escape="html"></span>
+  <div>
+    <p class="joseki-overall"><__trans phrase="Overall: [_1]" params="<mt:var name="overall_label" escape="html">"></p>
+    <ul class="list-inline joseki-counts">
+    <mt:loop name="counts">
+      <li class="list-inline-item">
+        <span class="badge <mt:var name="badge" escape="html">"><mt:var name="label" escape="html"></span>
+        <mt:var name="count" escape="html">
+      </li>
+    </mt:loop>
+    </ul>
+    <p class="joseki-versions text-muted"><__trans phrase="SecurityJoseki [_1] / Movable Type [_2]" params="<mt:var name="plugin_version" escape="html">%%<mt:var name="mt_version" escape="html">"></p>
+  </div>
+</div>
+
+<mt:loop name="categories">
+<h3 class="joseki-category"><mt:var name="label" escape="html"></h3>
+<ul class="list-unstyled joseki-items">
+<mt:loop name="items">
+  <li id="joseki-item-<mt:var name="number" escape="html">" class="joseki-item" data-status="<mt:var name="status" escape="html">">
+    <div class="joseki-item-head">
+      <span class="badge <mt:var name="badge" escape="html">"><mt:var name="status_label" escape="html"></span>
+      <span class="joseki-number text-muted">#<mt:var name="number" escape="html"></span>
+      <strong><mt:var name="label" escape="html"></strong>
+    </div>
+    <p class="joseki-message"><mt:var name="message" escape="html"></p>
+    <mt:if name="has_details">
+    <ul class="joseki-details">
+    <mt:loop name="details">
+      <li><code><mt:var name="text" escape="html"></code></li>
+    </mt:loop>
+    </ul>
+    </mt:if>
+    <mt:if name="is_ok">
+    <details class="joseki-about">
+      <summary><__trans phrase="Why this is checked"></summary>
+    <mt:else>
+    <div class="joseki-about">
+    </mt:if>
+      <dl>
+        <dt><__trans phrase="Why it matters"></dt>
+        <dd><mt:var name="why" escape="html"></dd>
+        <dt><__trans phrase="How to fix"></dt>
+        <dd><mt:var name="fix" escape="html"></dd>
+        <dt><__trans phrase="Origin"></dt>
+        <dd>
+          <mt:var name="origin" escape="html">
+          <mt:if name="guide_url"><a href="<mt:var name="guide_url" escape="html">" target="_blank" rel="noopener noreferrer"><mt:var name="guide_label" escape="html"></a></mt:if>
+        </dd>
+      </dl>
+    <mt:if name="is_ok">
+    </details>
+    <mt:else>
+    </div>
+    </mt:if>
+  </li>
+</mt:loop>
+</ul>
+</mt:loop>
+
+</div>
+</mt:setvarblock>
+
+<mt:setvarblock name="css_include" append="1">
+<style>
+#security-joseki .joseki-summary {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+#security-joseki .joseki-grade {
+  font-size: 3rem;
+  line-height: 1;
+  padding: 1rem 1.25rem;
+}
+#security-joseki .joseki-overall {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+#security-joseki .joseki-counts,
+#security-joseki .joseki-versions {
+  margin-bottom: 0.25rem;
+}
+#security-joseki .joseki-category {
+  margin-top: 2rem;
+}
+#security-joseki .joseki-item {
+  padding: 1rem 0;
+  border-top: 1px solid #dee2e6;
+}
+#security-joseki .joseki-message {
+  margin: 0.5rem 0;
+}
+#security-joseki .joseki-details code {
+  word-break: break-all;
+}
+#security-joseki .joseki-about dl {
+  margin: 0.5rem 0 0;
+}
+#security-joseki .joseki-about dt {
+  margin-top: 0.5rem;
+}
+#security-joseki .joseki-about dd {
+  margin-bottom: 0;
+}
+</style>
+</mt:setvarblock>
+
+<mt:include name="layout/default.tmpl">
+<mt:var name="layout">

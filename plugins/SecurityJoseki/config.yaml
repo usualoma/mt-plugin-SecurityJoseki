@@ -10,6 +10,18 @@ l10n_class: MT::Plugin::SecurityJoseki::L10N
 # This plugin deliberately has no schema_version, object_types or settings:
 # installing it must never require running mt-upgrade.cgi.
 
+applications:
+  cms:
+    methods:
+      security_joseki: $SecurityJoseki::MT::Plugin::SecurityJoseki::CMS::security_joseki
+    menus:
+      settings:security_joseki:
+        label: Security Checkup
+        order: 950
+        mode: security_joseki
+        view: system
+        system_permission: administer
+
 # Baseline tables for checks that cannot be answered from the installation
 # alone. An empty table makes the check report "manual" instead of guessing.
 security_joseki_data:

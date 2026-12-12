@@ -97,6 +97,42 @@ sub build {
     };
 }
 
+# The same data, shaped for the admin screen template: items grouped by
+# category, plus the presentation hints a template cannot compute.
+my %BADGE = (A => 'badge-success', C => 'badge-warning', D => 'badge-danger', M => 'badge-default');
+
+sub template_param {
+    my ($self, $data) = @_;
+    my (@categories, %by_id);
+    for my $item (@{ $data->{items} }) {
+        my $category = $by_id{ $item->{category} };
+        if (!$category) {
+            $category = $by_id{ $item->{category} } = { label => $item->{category_label}, items => [] };
+            push @categories, $category;
+        }
+        push @{ $category->{items} }, {
+            (map { $_ => $item->{$_} } qw(id number status status_label label message why fix origin guide_label guide_url)),
+            badge       => $BADGE{ $item->{status} },
+            is_ok       => $item->{status} eq 'A' ? 1 : 0,
+            has_details => @{ $item->{details} } ? 1 : 0,
+            details     => [map { { text => $_ } } @{ $item->{details} }],
+        };
+    }
+    return {
+        overall        => $data->{overall},
+        overall_label  => $data->{overall_label},
+        overall_badge  => $BADGE{ $data->{overall} },
+        disclaimer     => $data->{disclaimer},
+        plugin_version => $data->{versions}{plugin},
+        mt_version     => $data->{versions}{mt},
+        counts         => [
+            map { { status => $_, label => $data->{status_labels}{$_}, count => $data->{count}{$_} || 0, badge => $BADGE{$_} } }
+                qw(D C A M)
+        ],
+        categories => \@categories,
+    };
+}
+
 sub as_json {
     my ($self, $data) = @_;
     require JSON::PP;

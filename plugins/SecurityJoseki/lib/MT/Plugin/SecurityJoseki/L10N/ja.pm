@@ -27,6 +27,14 @@ our %Lexicon = (
         => 'このプラグインが見るのは設定とファイルだけです。脆弱性そのものは検出しません。A 判定は安全の証明ではありません。シックス・アパート公式のツールではありません。',
     'This check could not be completed: [_1]' => 'この項目は判定できませんでした: [_1]',
 
+    ## Admin screen
+    'Security Checkup'    => 'セキュリティ健康診断',
+    'Why it matters'      => 'なぜ危ないか',
+    'How to fix'          => '直し方',
+    'Origin'              => '由来',
+    'Why this is checked' => 'この項目を点検する理由',
+    'SecurityJoseki [_1] / Movable Type [_2]' => 'SecurityJoseki [_1] / Movable Type [_2]',
+
     ## Categories
     'Core'                            => '本体',
     'Unneeded CGI scripts'            => '不要な CGI',

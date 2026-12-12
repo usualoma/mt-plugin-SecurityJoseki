@@ -62,6 +62,15 @@ subtest 'Japanese lexicon covers every phrase' => sub {
     }
     my ($description) = $config->{description} =~ /phrase="([^"]+)"/;
     $phrases{$description} = 'plugin description';
+    $phrases{ $_->{label} } = 'menu label' for values %{ $config->{applications}{cms}{menus} };
+
+    # Phrases in templates and translate() calls.
+    for my $file (glob("$root/tmpl/*.tmpl"), "$root/lib/MT/Plugin/SecurityJoseki/CMS.pm") {
+        open my $fh, '<', $file or die "$file: $!";
+        my $text = do { local $/; <$fh> };
+        $phrases{$1} = $file while $text =~ /<__trans phrase="([^"]+)"/g;
+        $phrases{$1} = $file while $text =~ /->translate\('([^']+)'/g;
+    }
 
     # Phrases in code: the first string of a Result constructor, the first
     # string of a [phrase, args] detail, _t('...') calls and the report labels.
