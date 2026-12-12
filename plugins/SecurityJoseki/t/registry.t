@@ -51,6 +51,19 @@ for my $id (sort { $checks->{$a}{number} <=> $checks->{$b}{number} } keys %$chec
     };
 }
 
+subtest 'baseline tables' => sub {
+    my $data = $config->{security_joseki_data};
+    for my $series (sort keys %{ $data->{latest_patch} }) {
+        like $series, qr/^\d+\.\d+$/, "latest_patch: $series is a series";
+        like $data->{latest_patch}{$series}, qr/^\Q$series\E\.\d+$/, "latest_patch: $data->{latest_patch}{$series} belongs to $series";
+    }
+    for my $series (sort keys %{ $data->{support_end} }) {
+        like $series, qr/^\d+\.\d+$/, "support_end: $series is a series";
+        like $data->{support_end}{$series}, qr/^\d{4}-\d{2}-\d{2}$/, "support_end: $series has a date";
+    }
+    cmp_ok $data->{inactive_days}, '>', 0, 'inactive_days';
+};
+
 subtest 'admin screen and widget' => sub {
     my $cms = $config->{applications}{cms};
     for my $mode (sort keys %{ $cms->{methods} }) {

@@ -38,8 +38,15 @@ applications:
 security_joseki_data:
   # Days without a sign-in before an active user is reported (item 20).
   inactive_days: 180
-  # Latest patch release per series, e.g. "9.3": "9.3.2" (item 1).
-  latest_patch: {}
+  # Latest patch release per series (item 1). A core older than this is
+  # graded D; being level with it is never reported as a pass, because this
+  # table goes stale once a newer patch is released.
+  # As of the security update of 2026-12-01:
+  # https://www.sixapart.jp/movabletype/news/2026/12/01-1100.html
+  latest_patch:
+    "9.3": 9.3.2
+    "9.0": 9.0.12
+    "8.8": 8.8.8
   # End of support per series, e.g. "8.8": "2027-12-31" (item 2).
   support_end: {}
 
