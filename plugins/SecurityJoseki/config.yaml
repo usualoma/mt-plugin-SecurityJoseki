@@ -41,12 +41,12 @@ security_joseki_data:
   # Latest patch release per series (item 1). A core older than this is
   # graded D; being level with it is never reported as a pass, because this
   # table goes stale once a newer patch is released.
-  # As of the security update of 2026-12-01:
-  # https://www.sixapart.jp/movabletype/news/2026/12/01-1100.html
+  # As of the security update of 2026-12-22:
+  # https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html
   latest_patch:
-    "9.3": 9.3.2
-    "9.0": 9.0.12
-    "8.8": 8.8.8
+    "9.3": 9.3.3
+    "9.0": 9.0.13
+    "8.8": 8.8.9
   # End of support per series, e.g. "8.8": "2027-12-31" (item 2).
   support_end: {}
 
@@ -83,9 +83,9 @@ security_joseki_checks:
     max_level: D
     handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Core::latest_patch
     label: "Core is on the latest patch of its series"
-    why: "Six security fixes were released in 2026. An older patch level is missing some of them."
+    why: "Seven security fixes were released in 2026. An older patch level is missing some of them."
     fix: "Upgrade to the latest patch release of the series you are running."
-    origin: "Six security releases in 2026"
+    origin: "Seven security releases in 2026"
   core_supported_series:
     number: 2
     category: core

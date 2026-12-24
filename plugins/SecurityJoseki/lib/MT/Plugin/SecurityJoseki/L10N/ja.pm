@@ -47,7 +47,7 @@ our %Lexicon = (
     'Old settings and files'          => '古い設定・ファイル',
 
     ## Origins
-    'Six security releases in 2026'           => '2026 年に 6 回のセキュリティ修正',
+    'Seven security releases in 2026'         => '2026 年に 7 回のセキュリティ修正',
     'Lifecycle policy'                        => 'ライフサイクルポリシー',
     'Original criterion'                      => '独自基準',
     'December 2026 fix'                       => '2026 年 12 月の修正',
@@ -63,8 +63,8 @@ our %Lexicon = (
 
     ## 1
     'Core is on the latest patch of its series' => '本体が系列の最新パッチか',
-    'Six security fixes were released in 2026. An older patch level is missing some of them.' =>
-        '2026 年にはセキュリティ修正が 6 回ありました。古いパッチのままでは、その一部が入っていません。',
+    'Seven security fixes were released in 2026. An older patch level is missing some of them.' =>
+        '2026 年にはセキュリティ修正が 7 回ありました。古いパッチのままでは、その一部が入っていません。',
     'Upgrade to the latest patch release of the series you are running.' => '利用中の系列の最新パッチにアップグレードしてください。',
     'The Movable Type version "[_1]" could not be read.'                 => 'Movable Type のバージョン「[_1]」を解釈できませんでした。',
     'A newer patch release is available: [_1] (running [_2]).'           => '新しいパッチが出ています: [_1]（現在 [_2]）',
