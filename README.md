@@ -9,6 +9,10 @@ Movable Type の設定とファイルを読み取り、セキュリティの「�
 
 名前の「Joseki」は囲碁の定石です。点検するのは、公式の[セキュリティ対策ガイド](https://www.movabletype.jp/guide/movable-type-security-guide.html)などで以前から勧められてきた、決まった手順ばかりです。
 
+管理画面での実行例です。開発用の環境（Movable Type 9.3.1）で開いたときの、結果の先頭部分です。
+
+<img src="docs/images/admin-screen.png" width="720" alt="管理画面「セキュリティ健康診断」の実行例。総合判定は D（要対応）で、要対応 6、要経過観察 4、異常なし 14、手動確認 1。続いて項目ごとの判定と直し方が並ぶ。">
+
 ## 動作環境
 
 - Movable Type 9.3 / 9.0 / 8.8
