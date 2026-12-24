@@ -57,7 +57,7 @@ our %Lexicon = (
     'Reported as an information leak in 2009' => '2009 年に情報漏洩として指摘',
     '2021 XML-RPC API vulnerability'          => '2021 年の XMLRPC API の脆弱性',
     'Configurable since Movable Type 6.2'     => 'MT 6.2 以上で設定可',
-    'The 2005 mt.cfg disclosure, revisited'   => '2005 年に指摘された mt.cfg 公開の現代版',
+    'Added to the MFA plugin in 2025'         => '2025 年に MFA プラグインへ追加',
     'Introduced in Movable Type 8'            => 'MT 8 で導入',
     'Introduced in Movable Type 5.13'         => 'MT 5.13 で導入',
 
@@ -226,15 +226,6 @@ our %Lexicon = (
     'The admin screen is served over HTTPS.'      => '管理画面は HTTPS で提供されています。',
     'The admin screen is served over plain HTTP.' => '管理画面が HTTP で提供されています。',
 
-    ## 16
-    'mt-config.cgi cannot be read over the web' => 'mt-config.cgi が Web から読めないか',
-    'mt-config.cgi holds the database password. If the web server returns it as text, anyone can read it.' =>
-        'mt-config.cgi にはデータベースのパスワードが書かれています。Web サーバーがテキストとして返す設定だと、誰でも読めてしまいます。',
-    'Deny access to mt-config.cgi in the web server configuration.' =>
-        'Web サーバーの設定で mt-config.cgi へのアクセスを拒否してください。',
-    'Open [_1] in a browser while signed out. Anything other than an error page means the file is exposed.' =>
-        'サインアウトした状態で [_1] をブラウザーで開いてください。エラーページ以外が表示されたら、ファイルが公開されています。',
-
     ## 17
     'System administrators use multi-factor authentication' => '多要素認証が未設定のシステム管理者がいないか',
     'The password of one system administrator is enough to take over the whole installation.' =>
@@ -248,6 +239,18 @@ our %Lexicon = (
         'システム管理者 [_2] 人のうち [_1] 人が、認証デバイスを設定していません。',
     'All [_1] system administrator(s) have an authentication device set up.' =>
         'システム管理者 [_1] 人全員が、認証デバイスを設定しています。',
+
+    ## 67
+    'Multi-factor authentication is enforced' => '多要素認証の設定が必須になっているか',
+    'Unless it is enforced, setting up multi-factor authentication is left to each user, and an account without it is protected by its password alone.' =>
+        '必須にしていないと、多要素認証を設定するかどうかはユーザー任せになります。設定していないアカウントを守るのはパスワードだけです。',
+    'In the system-wide user settings, turn on the option that enforces multi-factor authentication setup.' =>
+        'システムの「設定」→「ユーザー」にある「多要素認証のルール」で、「多要素認証の設定を必須にする」を有効にしてください。',
+    'The enforcement setting of the MFA plugin could not be read. Check the multi-factor authentication rules in the system-wide user settings.' =>
+        'MFA プラグインの必須化の設定を読み取れませんでした。システムの「設定」→「ユーザー」にある「多要素認証のルール」を確認してください。',
+    'Every user is required to set up multi-factor authentication.' => 'すべてのユーザーに、多要素認証の設定が必須になっています。',
+    'Setting up multi-factor authentication is left to each user. A user who has not set it up signs in with a password alone.' =>
+        '多要素認証の設定は必須になっていません。設定していないユーザーは、パスワードだけでサインインできます。',
 
     ## 18
     'Password validation rules are set' => 'パスワードの検証ルールが設定されているか',

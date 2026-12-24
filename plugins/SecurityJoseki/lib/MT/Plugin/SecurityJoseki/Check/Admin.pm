@@ -33,17 +33,4 @@ sub https {
     return $R->watch('The admin screen is served over plain HTTP.');
 }
 
-# 16: mt-config.cgi readable over the web. Only a request from outside can
-# answer this, and this plugin makes no requests, so it is always manual.
-sub config_exposure {
-    my ($ctx) = @_;
-    my $base = $ctx->admin_cgi_path;
-    $base = '' unless defined $base;
-    $base .= '/' unless $base =~ m{/$};
-    return $R->manual(
-        'Open [_1] in a browser while signed out. Anything other than an error page means the file is exposed.',
-        $base . 'mt-config.cgi'
-    );
-}
-
 1;

@@ -147,6 +147,20 @@ sub component_enabled {
     return (grep { MT->component($_) } @names) ? 1 : 0;
 }
 
+# A system-wide setting of another plugin, read through that plugin so its
+# declared default applies. Reading does not save anything. undef means the
+# value is unknown: the plugin is not loaded, it declares no such setting
+# (an older version of it), or reading failed. Callers must not guess which.
+sub plugin_setting {
+    my ($self, $names, $key) = @_;
+    require MT;
+    for my $name (@$names) {
+        my $plugin = MT->component($name) or next;
+        return scalar eval { $plugin->get_config_value($key, 'system') };
+    }
+    return;
+}
+
 ## Files
 
 # { exists => 0|1, executable => 0|1|undef }. The execute bit is read from

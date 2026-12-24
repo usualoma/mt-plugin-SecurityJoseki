@@ -228,15 +228,6 @@ security_joseki_checks:
     label: "Admin screen uses HTTPS"
     why: "Over plain HTTP, passwords and session cookies can be read in transit."
     fix: "Serve the admin screen over HTTPS and set AdminCGIPath to an https:// URL."
-  admin_config_exposure:
-    number: 16
-    category: admin
-    max_level: D
-    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Admin::config_exposure
-    label: "mt-config.cgi cannot be read over the web"
-    why: "mt-config.cgi holds the database password. If the web server returns it as text, anyone can read it."
-    fix: "Deny access to mt-config.cgi in the web server configuration."
-    origin: "The 2005 mt.cfg disclosure, revisited"
   account_mfa:
     number: 17
     category: account
@@ -246,6 +237,15 @@ security_joseki_checks:
     why: "The password of one system administrator is enough to take over the whole installation."
     fix: "Have each system administrator set up an authentication device from their profile."
     origin: "Introduced in Movable Type 8"
+  account_mfa_enforcement:
+    number: 67
+    category: account
+    max_level: C
+    handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Account::mfa_enforcement
+    label: "Multi-factor authentication is enforced"
+    why: "Unless it is enforced, setting up multi-factor authentication is left to each user, and an account without it is protected by its password alone."
+    fix: "In the system-wide user settings, turn on the option that enforces multi-factor authentication setup."
+    origin: "Added to the MFA plugin in 2025"
   account_password_rules:
     number: 18
     category: account
