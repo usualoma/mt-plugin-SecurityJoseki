@@ -39,6 +39,24 @@ sub mfa {
     return $R->ok('All [_1] system administrator(s) have an authentication device set up.', scalar @admins);
 }
 
+# 67: setting up multi-factor authentication is not enforced. The setting
+# belongs to the MFA plugin (mfa_enforcement, system scope, off by default).
+# A version of the plugin without it gives no value, which is not the same
+# as "off", so that case is manual.
+sub mfa_enforcement {
+    my ($ctx) = @_;
+    return $R->watch('The MFA plugin is not enabled.') unless $ctx->component_enabled('MFA');
+
+    my $enforced = $ctx->plugin_setting(['MFA'], 'mfa_enforcement');
+    return $R->manual(
+        'The enforcement setting of the MFA plugin could not be read. Check the multi-factor authentication rules in the system-wide user settings.'
+    ) unless defined $enforced;
+    return $R->ok('Every user is required to set up multi-factor authentication.') if $enforced;
+    return $R->watch(
+        'Setting up multi-factor authentication is left to each user. A user who has not set it up signs in with a password alone.'
+    );
+}
+
 # 18: password validation rules
 sub password_rules {
     my ($ctx) = @_;

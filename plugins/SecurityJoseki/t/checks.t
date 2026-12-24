@@ -217,12 +217,6 @@ subtest '14: HTTPS' => sub {
         'C', 'AdminCGIPath wins over CGIPath';
 };
 
-subtest '16: mt-config.cgi exposure' => sub {
-    my $result = MT::Plugin::SecurityJoseki::Check::Admin::config_exposure(ctx(config => { CGIPath => 'https://example.com/mt' }));
-    status_is $result, 'M', 'always manual';
-    is $result->message->[1], 'https://example.com/mt/mt-config.cgi', 'gives the URL to try';
-};
-
 subtest '17: MFA' => sub {
     my $check = \&MT::Plugin::SecurityJoseki::Check::Account::mfa;
     my @users = (
@@ -238,6 +232,16 @@ subtest '17: MFA' => sub {
     status_is $result, 'C', 'an administrator without a device';
     is_deeply $result->details, ['bob'], 'names only administrators';
     status_is $check->(ctx(users => [$users[0], $users[2]], %on)), 'A', 'every administrator has a device';
+};
+
+subtest '67: MFA enforcement' => sub {
+    my $check = \&MT::Plugin::SecurityJoseki::Check::Account::mfa_enforcement;
+    my %on    = (components => { MFA => 1 });
+    status_is $check->(ctx(plugin_settings => { MFA => { mfa_enforcement => 1 } })), 'C', 'MFA plugin disabled, whatever is stored';
+    status_is $check->(ctx(%on, plugin_settings => { MFA => { mfa_enforcement => 0 } })), 'C', 'not enforced';
+    status_is $check->(ctx(%on, plugin_settings => { MFA => { mfa_enforcement => 1 } })), 'A', 'enforced';
+    status_is $check->(ctx(%on, plugin_settings => { MFA => {} })), 'M', 'a plugin version without the setting is not "off"';
+    status_is $check->(ctx(%on)), 'M', 'the setting could not be read';
 };
 
 subtest '18: password rules' => sub {

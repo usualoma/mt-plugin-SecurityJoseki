@@ -46,6 +46,11 @@ sub is_https {
 sub app_registered          { $_[0]{apps}{ $_[1] }       ? 1 : 0 }
 sub app_scripts             { $_[0]{app_scripts} || {} }
 sub component_enabled       { my ($self, @names) = @_; (grep { $self->{components}{$_} } @names) ? 1 : 0 }
+sub plugin_setting {
+    my ($self, $names, $key) = @_;
+    my ($settings) = grep {$_} map { $self->{plugin_settings}{$_} } @$names;
+    return $settings ? $settings->{$key} : undef;
+}
 sub site_paths              { @{ $_[0]{site_paths} || [] } }
 sub update_check            { $_[0]{update_check} }
 sub active_users            { @{ $_[0]{users} || [] } }

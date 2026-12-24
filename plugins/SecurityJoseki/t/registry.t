@@ -21,9 +21,9 @@ my $root   = "$FindBin::Bin/..";
 my $config = YAML::Tiny->read("$root/config.yaml")->[0];
 my $checks = $config->{security_joseki_checks};
 
-# The 25 items of the plan. Numbers come from the candidate list of 66, so
-# the gaps are intentional.
-my @NUMBERS = (1 .. 14, 16 .. 22, 24, 33, 59, 66);
+# The 25 items. Numbers come from the candidate list of the plan, so the gaps
+# are intentional. 67 was added after the plan and took the place of 16.
+my @NUMBERS = (1 .. 14, 17 .. 22, 24, 33, 59, 66, 67);
 
 is scalar keys %$checks, 25, 'exactly 25 items';
 is_deeply [sort { $a <=> $b } map { $_->{number} } values %$checks], \@NUMBERS, 'the planned item numbers';
