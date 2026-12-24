@@ -76,14 +76,26 @@ our %Lexicon = (
 
     ## 2
     'Release series is within its support period' => '系列がサポート期間内か',
-    'A series past its end of support no longer receives security fixes.' =>
-        'サポートが終了した系列には、セキュリティ修正が提供されません。',
+    'A series past its end of life receives no security fixes. One past its end of maintenance receives only critical ones.'
+        => '製品ライフサイクルが終了した系列には、セキュリティ修正が提供されません。メンテナンスが終了した系列に提供されるのは、重大なセキュリティ修正だけです。',
     'Plan an upgrade to a supported series.' => 'サポート期間内の系列へのアップグレードを計画してください。',
-    'This plugin has no end-of-support date on record for the [_1] series. Check the lifecycle policy.' =>
-        '[_1] 系のサポート終了日がこのプラグインに登録されていません。ライフサイクルポリシーを確認してください。',
-    'Support for the [_1] series ended on [_2].' => '[_1] 系のサポートは [_2] に終了しています。',
-    'Support for the [_1] series ends on [_2].'  => '[_1] 系のサポートは [_2] に終了します。',
-    'The [_1] series is supported until [_2].'   => '[_1] 系のサポート期間は [_2] までです。',
+    'This plugin has no end-of-life date on record for the [_1] series. Check the lifecycle policy.' =>
+        '[_1] 系の製品ライフサイクルの終了日がこのプラグインに登録されていません。ライフサイクルポリシーを確認してください。',
+    'autumn [_1]' => '[_1] 年秋',
+    'The [_1] series reached its end of life ([_2]) and no longer receives security fixes.' =>
+        '[_1] 系は製品ライフサイクルが終了しており（[_2]）、セキュリティ修正は提供されません。',
+    'The [_1] series is scheduled to reach its end of life during [_2]. The exact date is not on record, so check the lifecycle policy.'
+        => '[_1] 系の製品ライフサイクルは [_2] に終了する予定です。正確な日付はこのプラグインに登録されていないので、ライフサイクルポリシーを確認してください。',
+    'The [_1] series reaches its end of life soon ([_2]). After that it receives no security fixes.' =>
+        '[_1] 系の製品ライフサイクルはまもなく終了します（[_2]）。終了後はセキュリティ修正が提供されません。',
+    'Regular maintenance of the [_1] series has ended ([_2]). Until its end of life ([_3]), only critical security fixes are provided.'
+        => '[_1] 系のメンテナンスは終了しています（[_2]）。製品ライフサイクルの終了（[_3]）までに提供されるのは、重大なセキュリティ修正だけです。',
+    'Regular maintenance of the [_1] series is scheduled to end during [_2]. After that, until its end of life ([_3]), only critical security fixes are provided.'
+        => '[_1] 系のメンテナンスは [_2] に終了する予定です。その後、製品ライフサイクルの終了（[_3]）までに提供されるのは、重大なセキュリティ修正だけです。',
+    'The [_1] series is scheduled to be in regular maintenance until [_2] and to receive security fixes until [_3].' =>
+        '[_1] 系は、メンテナンスが [_2] まで、セキュリティ修正の提供が [_3] までの予定です。',
+    'The [_1] series is scheduled to receive security fixes until [_2].' =>
+        '[_1] 系は、セキュリティ修正の提供が [_2] までの予定です。',
 
     ## 3
     'DebugMode is off' => 'DebugMode が有効になっていないか',

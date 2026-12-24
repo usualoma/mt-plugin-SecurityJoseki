@@ -10,7 +10,7 @@ my $R = 'MT::Plugin::SecurityJoseki::Result';
 # How long the core update-check cache is trusted to say "nothing newer".
 my $CACHE_FRESH_DAYS = 7;
 
-# How far ahead an end of support starts to be reported.
+# How far ahead an end of life starts to be reported.
 my $SUPPORT_WARNING_DAYS = 90;
 
 sub _tuple {
@@ -66,6 +66,19 @@ sub latest_patch {
     );
 }
 
+# The lifecycle policy states a milestone as a day, as a month, or only as
+# "autumn". Each becomes the span of days it may fall on, so that a judgment
+# never claims more than the policy says. Returns (first day, last day, how
+# to show it); the days are only ever compared as strings.
+sub _window {
+    my ($value) = @_;
+    return unless defined $value;
+    return ($value, $value, $value) if $value =~ /^\d{4}-\d{2}-\d{2}$/;
+    return ("$value-01", "$value-31", $value) if $value =~ /^\d{4}-\d{2}$/;
+    return ("$1-09-01", "$1-11-30", $R->phrase('autumn [_1]', $1)) if $value =~ /^(\d{4})-autumn$/;
+    return;
+}
+
 # 2: Is the series still supported?
 sub supported_series {
     my ($ctx) = @_;
@@ -73,17 +86,46 @@ sub supported_series {
     my $series  = _series($current)
         or return $R->manual('The Movable Type version "[_1]" could not be read.', $current);
 
-    my $end = ($ctx->data('support_end') || {})->{$series}
+    # "eol" ends every fix. "eom" ends regular maintenance: from then on only
+    # critical security fixes are provided. A bare value is an end of life.
+    my $entry = ($ctx->data('support_end') || {})->{$series};
+    $entry = { eol => $entry } if defined $entry && !ref $entry;
+    my ($eol_from, $eol_to, $eol) = _window($entry && $entry->{eol})
         or return $R->manual(
-        'This plugin has no end-of-support date on record for the [_1] series. Check the lifecycle policy.',
+        'This plugin has no end-of-life date on record for the [_1] series. Check the lifecycle policy.',
         $series
         );
+    my ($eom_from, $eom_to, $eom) = _window($entry->{eom});
 
-    my $today  = _date($ctx->now);
-    my $warn   = _date($ctx->now + $SUPPORT_WARNING_DAYS * 86400);
-    return $R->action('Support for the [_1] series ended on [_2].', $series, $end) if $end lt $today;
-    return $R->watch('Support for the [_1] series ends on [_2].', $series, $end)   if $end lt $warn;
-    return $R->ok('The [_1] series is supported until [_2].', $series, $end);
+    my $today = _date($ctx->now);
+    my $warn  = _date($ctx->now + $SUPPORT_WARNING_DAYS * 86400);
+
+    return $R->action('The [_1] series reached its end of life ([_2]) and no longer receives security fixes.',
+        $series, $eol)
+        if $today gt $eol_to;
+    return $R->watch(
+        'The [_1] series is scheduled to reach its end of life during [_2]. The exact date is not on record, so check the lifecycle policy.',
+        $series, $eol
+    ) if $today ge $eol_from && $eol_from ne $eol_to;
+    return $R->watch('The [_1] series reaches its end of life soon ([_2]). After that it receives no security fixes.',
+        $series, $eol)
+        if $warn ge $eol_from;
+
+    if (defined $eom_from) {
+        return $R->watch(
+            'Regular maintenance of the [_1] series has ended ([_2]). Until its end of life ([_3]), only critical security fixes are provided.',
+            $series, $eom, $eol
+        ) if $today gt $eom_to;
+        return $R->watch(
+            'Regular maintenance of the [_1] series is scheduled to end during [_2]. After that, until its end of life ([_3]), only critical security fixes are provided.',
+            $series, $eom, $eol
+        ) if $today ge $eom_from && $eom_from ne $eom_to;
+        return $R->ok(
+            'The [_1] series is scheduled to be in regular maintenance until [_2] and to receive security fixes until [_3].',
+            $series, $eom, $eol
+        );
+    }
+    return $R->ok('The [_1] series is scheduled to receive security fixes until [_2].', $series, $eol);
 }
 
 sub _date {

@@ -3,6 +3,7 @@ use warnings;
 use FindBin;
 use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
 use File::Temp qw(tempdir);
+use Time::Local qw(timelocal);
 use Test::More;
 
 use MT::Plugin::SecurityJoseki::Test::Context;
@@ -68,11 +69,44 @@ subtest '2: supported series' => sub {
     my $year  = $t[5] + 1900;
 
     status_is $check->(ctx()), 'M', 'no date on record';
+    status_is $check->(ctx(data => { support_end => { '9.3' => 'someday' } })), 'M', 'an unreadable date is no date';
     status_is $check->(ctx(data => { support_end => { '9.3' => ($year - 1) . '-01-01' } })), 'D', 'ended';
     status_is $check->(ctx(data => { support_end => { '9.3' => ($year + 5) . '-01-01' } })), 'A', 'far away';
     my @soon = localtime($NOW + 30 * $DAY);
     my $soon = sprintf '%04d-%02d-%02d', $soon[5] + 1900, $soon[4] + 1, $soon[3];
     status_is $check->(ctx(data => { support_end => { '9.3' => $soon } })), 'C', 'ends within 90 days';
+
+    # The policy states some milestones only as a month or as "autumn".
+    my $at = sub {
+        my ($y, $m, $d, $entry) = @_;
+        return $check->(ctx(now => timelocal(0, 0, 12, $d, $m - 1, $y), data => { support_end => { '9.3' => $entry } }));
+    };
+    my $autumn = { eol => '2027-autumn' };
+    status_is $at->(2027, 1, 15, $autumn), 'A', 'autumn: far away';
+    status_is $at->(2027, 7, 1,  $autumn), 'C', 'autumn: within 90 days of its first day';
+    my $during = $at->(2027, 10, 1, $autumn);
+    status_is $during, 'C', 'autumn: may or may not have ended yet';
+    like $during->message->[0], qr/exact date is not on record/, 'and says the date is unknown';
+    isa_ok $during->message->[2], 'MT::Plugin::SecurityJoseki::Result::Phrase', 'the season is a phrase to translate';
+    status_is $at->(2027, 11, 30, $autumn), 'C', 'autumn: not ended on its last day';
+    status_is $at->(2027, 12, 1,  $autumn), 'D', 'autumn: ended once it is over';
+    status_is $at->(2026, 12, 31, { eol => '2026-12' }), 'C', 'month: not ended on its last day';
+    status_is $at->(2027, 1,  1,  { eol => '2026-12' }), 'D', 'month: ended once it is over';
+    status_is $at->(2026, 11, 5,  { eol => '2026-11-05' }), 'C', 'day: not ended on the day itself';
+    status_is $at->(2026, 11, 6,  { eol => '2026-11-05' }), 'D', 'day: ended the day after';
+
+    # After the end of maintenance only critical security fixes remain.
+    my $lts = { eom => '2029-autumn', eol => '2030-autumn' };
+    status_is $at->(2026, 12, 24, $lts), 'A', 'in regular maintenance';
+    status_is $at->(2029, 8,  31, $lts), 'A', 'maintenance about to end is still maintenance';
+    status_is $at->(2029, 10, 1,  $lts), 'C', 'maintenance may have ended';
+    my $after = $at->(2029, 12, 1, $lts);
+    status_is $after, 'C', 'maintenance ended';
+    like $after->message->[0], qr/only critical security fixes/, 'and says what is still provided';
+    status_is $at->(2026, 9,  30, { eom => '2026-10', eol => '2027-autumn' }), 'A', 'month: maintained before it';
+    status_is $at->(2026, 10, 1,  { eom => '2026-10', eol => '2027-autumn' }), 'C', 'month: maintenance may have ended';
+    status_is $at->(2026, 12, 24, { eom => '2026-10', eol => '2027-autumn' }), 'C', 'month: maintenance ended';
+    status_is $at->(2030, 12, 1,  $lts), 'D', 'the end of life outranks the end of maintenance';
 };
 
 subtest '3: DebugMode' => sub {

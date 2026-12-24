@@ -31,6 +31,13 @@ sub _build {
     return $class->new(status => $status, message => [$phrase, @rest], details => $details);
 }
 
+# A message argument that is itself a phrase, such as "autumn 2027". It is
+# blessed so that _build does not take it for a list of details.
+sub phrase {
+    my ($class, @phrase) = @_;
+    return bless [@phrase], "${class}::Phrase";
+}
+
 sub ok     { shift->_build(OK,     @_) }
 sub watch  { shift->_build(WATCH,  @_) }
 sub action { shift->_build(ACTION, @_) }
