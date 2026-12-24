@@ -79,6 +79,11 @@ subtest 'report' => sub {
     is $data->{items}[0]{guide_url}, 'https://example.com/guide';
     ok !exists $data->{items}[1]{guide_url}, 'no guide link without a section';
 
+    my $nested = $report->build(run_checks(
+        { number => 2, category => 'cgi', max_level => 'D', handler => sub { $R->ok('Until [_1].', $R->phrase('autumn [_1]', 2030)) } },
+    ));
+    is $nested->{items}[0]{message}, 'Until autumn 2030.', 'an argument that is itself a phrase is filled in';
+
     my $text = $report->as_text($data);
     like $text, qr/^Overall: D Action required$/m, 'overall line';
     like $text, qr/^\[D\] #59 Files\n    2 file\(s\)\n      - a\.zip\n      - b \(line 3\)\n    Why: Because\n    How to fix: Do this\n/m,

@@ -12,6 +12,23 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: perl:5.38
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install test dependencies
+        run: cpanm --notest YAML::Tiny
+
+      # The tests that need no Movable Type. cms.t, integration.t and
+      # plugin.t need a Movable Type checkout and are not run here.
+      - name: Run tests
+        working-directory: plugins/SecurityJoseki
+        run: prove t/checks.t t/runner.t t/registry.t t/template.t
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -54,7 +71,7 @@ jobs:
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

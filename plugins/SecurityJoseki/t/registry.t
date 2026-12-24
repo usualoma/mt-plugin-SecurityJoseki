@@ -57,10 +57,15 @@ subtest 'baseline tables' => sub {
         like $series, qr/^\d+\.\d+$/, "latest_patch: $series is a series";
         like $data->{latest_patch}{$series}, qr/^\Q$series\E\.\d+$/, "latest_patch: $data->{latest_patch}{$series} belongs to $series";
     }
+    my $when = qr/^\d{4}-(?:\d{2}(?:-\d{2})?|autumn)$/;
     for my $series (sort keys %{ $data->{support_end} }) {
+        my $entry = $data->{support_end}{$series};
         like $series, qr/^\d+\.\d+$/, "support_end: $series is a series";
-        like $data->{support_end}{$series}, qr/^\d{4}-\d{2}-\d{2}$/, "support_end: $series has a date";
+        is_deeply [sort keys %$entry], [qw(eol eom)], "support_end: $series has both milestones";
+        like $entry->{$_}, $when, "support_end: $series $_ is a day, a month or an autumn" for qw(eom eol);
+        cmp_ok substr($entry->{eom}, 0, 4), '<=', substr($entry->{eol}, 0, 4), "support_end: $series ends maintenance first";
     }
+    ok $data->{support_end}{$_}, "support_end covers $_, which latest_patch lists" for sort keys %{ $data->{latest_patch} };
     cmp_ok $data->{inactive_days}, '>', 0, 'inactive_days';
 };
 
@@ -109,7 +114,7 @@ subtest 'Japanese lexicon covers every phrase' => sub {
         open my $fh, '<', $file or die "$file: $!";
         my $code = do { local $/; <$fh> };
         my $q    = qr/'((?:[^'\\]|\\.)*)'/;
-        $phrases{$1} = $file while $code =~ /->(?:ok|watch|action|manual)\(\s*$q/g;
+        $phrases{$1} = $file while $code =~ /->(?:ok|watch|action|manual|phrase)\(\s*$q/g;
         $phrases{$1} = $file while $code =~ /\[\s*$q\s*,/g;
         $phrases{$1} = $file while $code =~ /\[\[$q\]\]/g;
         $phrases{$1} = $file while $code =~ /_t\(\s*$q/g;

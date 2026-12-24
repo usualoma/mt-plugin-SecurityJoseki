@@ -48,6 +48,7 @@ sub _t {
     # MT::Component turns every registry value keyed "label" into a closure
     # that translates itself.
     return $phrase->() if ref $phrase eq 'CODE';
+    @args = map { ref $_ eq 'MT::Plugin::SecurityJoseki::Result::Phrase' ? $self->_t(@$_) : $_ } @args;
     return $self->{translate}->($phrase, @args) if $self->{translate};
     $phrase =~ s/\[_(\d+)\]/defined $args[$1 - 1] ? $args[$1 - 1] : ''/ge;
     return $phrase;

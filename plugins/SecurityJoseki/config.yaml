@@ -1,7 +1,7 @@
 id: SecurityJoseki
 key: SecurityJoseki
 name: SecurityJoseki
-version: 0.0.1
+version: 1.0.0
 description: <__trans phrase="Reads settings and files, grades 25 items, and shows how to fix them. It changes nothing.">
 author_name: Taku Amano
 author_link: https://github.com/usualoma/mt-plugin-SecurityJoseki
@@ -41,14 +41,36 @@ security_joseki_data:
   # Latest patch release per series (item 1). A core older than this is
   # graded D; being level with it is never reported as a pass, because this
   # table goes stale once a newer patch is released.
-  # As of the security update of 2026-12-01:
-  # https://www.sixapart.jp/movabletype/news/2026/12/01-1100.html
+  # As of the security update of 2026-12-22:
+  # https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html
   latest_patch:
-    "9.3": 9.3.2
-    "9.0": 9.0.12
-    "8.8": 8.8.8
-  # End of support per series, e.g. "8.8": "2027-12-31" (item 2).
-  support_end: {}
+    "9.3": 9.3.3
+    "9.0": 9.0.13
+    "8.8": 8.8.9
+  # Lifecycle milestones per series (item 2). "eol" is the end of every fix.
+  # "eom" is the end of regular maintenance, after which only critical
+  # security fixes are provided. A value is as precise as the policy states
+  # it: a day ("2026-11-05"), a month ("2026-10") or "2027-autumn". A series
+  # without an entry is reported as "manual". Future milestones are plans.
+  # As of 2026-12-24:
+  # https://www.movabletype.jp/life_cycle_policy.html
+  # https://www.movabletype.jp/life_cycle_policy_mt8.html
+  support_end:
+    "9.3":
+      eom: 2029-autumn
+      eol: 2030-autumn
+    "9.0":
+      eom: 2026-10
+      eol: 2027-autumn
+    "8.8":
+      eom: 2027-autumn
+      eol: 2029-autumn
+    "8.4":
+      eom: "2025-10-22"
+      eol: "2025-11-21"
+    "8.0":
+      eom: "2024-11-06"
+      eol: "2026-11-05"
 
 security_joseki_guide_url: https://www.movabletype.jp/guide/movable-type-security-guide.html
 
@@ -83,16 +105,16 @@ security_joseki_checks:
     max_level: D
     handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Core::latest_patch
     label: "Core is on the latest patch of its series"
-    why: "Six security fixes were released in 2026. An older patch level is missing some of them."
+    why: "Seven security fixes were released in 2026. An older patch level is missing some of them."
     fix: "Upgrade to the latest patch release of the series you are running."
-    origin: "Six security releases in 2026"
+    origin: "Seven security releases in 2026"
   core_supported_series:
     number: 2
     category: core
     max_level: D
     handler: $SecurityJoseki::MT::Plugin::SecurityJoseki::Check::Core::supported_series
     label: "Release series is within its support period"
-    why: "A series past its end of support no longer receives security fixes."
+    why: "A series past its end of life receives no security fixes. One past its end of maintenance receives only critical ones."
     fix: "Plan an upgrade to a supported series."
     origin: "Lifecycle policy"
   core_debug_mode:
