@@ -1,7 +1,7 @@
 id: SecurityJoseki
 key: SecurityJoseki
 name: SecurityJoseki
-version: 1.0.0
+version: 1.1.0
 description: <__trans phrase="Reads settings and files, grades 25 items, and shows how to fix them. It changes nothing.">
 author_name: Taku Amano
 author_link: https://github.com/usualoma/mt-plugin-SecurityJoseki
