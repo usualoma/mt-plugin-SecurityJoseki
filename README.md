@@ -178,7 +178,7 @@ MT_HOME=/path/to/movabletype prove plugins/SecurityJoseki/t
 docker compose run --rm --build builder
 ```
 
-`SecurityJoseki-<version>.tar.gz` と `SecurityJoseki-<version>.zip` ができます。リリース用のタグは、`config.yaml` の `version` に `v` を付けた名前（例：`v1.0.0`）にします。
+`SecurityJoseki-<version>.tar.gz` と `SecurityJoseki-<version>.zip` ができます。リリース用のタグは、`config.yaml` の `version` に `v` を付けた名前（例：`v1.1.0`）にします。
 
 ## LICENSE
 
